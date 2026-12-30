@@ -79,17 +79,69 @@ USERNAME_SITES: dict[str, str] = {
 }
 
 # ──────────────────────────────────────────────
-#  EMAIL TRACKER  — breach & lookup APIs
+#  EMAIL TRACKER  — key-free investigation
 # ──────────────────────────────────────────────
-EMAIL_APIS: dict[str, str] = {
-    "HaveIBeenPwned": "https://haveibeenpwned.com/api/v3/breachedaccount/{}",
-    "HunterIO": "https://api.hunter.io/v2/email-verifier?email={}&api_key=YOUR_KEY",
-    "EmailRep": "https://emailrep.io/{}",
+# NOTE: Bopping does NOT use any paid/API-key service for email intel.
+# Everything below is a free, public, keyless endpoint or local heuristic.
+
+# Public breach-check endpoints that require NO API key.
+# XposedOrNot exposes a free, keyless breach API.
+EMAIL_BREACH_APIS: dict[str, str] = {
+    "XposedOrNot": "https://api.xposedornot.com/v1/check-email/{}",
 }
 
-# Extra headers needed by some email APIs
-EMAIL_HEADERS: dict[str, dict] = {
-    "HaveIBeenPwned": {"hibp-api-key": "YOUR_HIBP_KEY", "user-agent": "Bopping-OSINT"},
+# Gravatar reveals a public profile (name, location, linked accounts) keyed
+# only by the MD5 of the lowercased email — no key required.
+GRAVATAR_JSON = "https://en.gravatar.com/{}.json"
+GRAVATAR_AVATAR = "https://www.gravatar.com/avatar/{}?d=404&s=200"
+
+# Disposable / temporary email providers (local heuristic, no network).
+DISPOSABLE_EMAIL_DOMAINS: set[str] = {
+    "mailinator.com", "guerrillamail.com", "10minutemail.com", "tempmail.com",
+    "temp-mail.org", "throwawaymail.com", "yopmail.com", "getnada.com",
+    "trashmail.com", "sharklasers.com", "maildrop.cc", "dispostable.com",
+    "fakeinbox.com", "mailnesia.com", "mohmal.com", "emailondeck.com",
+    "spamgourmet.com", "mailcatch.com", "tempinbox.com", "burnermail.io",
+    "33mail.com", "anonbox.net", "mintemail.com", "mytemp.email",
+    "tempmailo.com", "moakt.com", "inboxkitten.com", "harakirimail.com",
+}
+
+# Free / public webmail providers (local heuristic, no network).
+FREE_EMAIL_PROVIDERS: set[str] = {
+    "gmail.com", "googlemail.com", "yahoo.com", "ymail.com", "outlook.com",
+    "hotmail.com", "live.com", "msn.com", "icloud.com", "me.com", "mac.com",
+    "aol.com", "proton.me", "protonmail.com", "pm.me", "gmx.com", "gmx.net",
+    "zoho.com", "mail.com", "yandex.com", "yandex.ru", "tutanota.com",
+    "fastmail.com", "hey.com", "bol.com.br", "uol.com.br", "terra.com.br",
+}
+
+# Role-based / non-personal local parts (local heuristic, no network).
+ROLE_ACCOUNT_PREFIXES: set[str] = {
+    "admin", "administrator", "info", "support", "sales", "contact", "hello",
+    "help", "office", "team", "billing", "noreply", "no-reply", "postmaster",
+    "webmaster", "abuse", "security", "root", "marketing", "hr", "jobs",
+    "careers", "service", "mail", "news", "newsletter", "feedback",
+}
+
+# Public, keyless OSINT search templates. {q} = url-encoded query.
+EMAIL_DORKS: dict[str, str] = {
+    "Google (exact)":   "https://www.google.com/search?q=%22{q}%22",
+    "Bing":             "https://www.bing.com/search?q=%22{q}%22",
+    "DuckDuckGo":       "https://duckduckgo.com/?q=%22{q}%22",
+    "Pastebin dork":    "https://www.google.com/search?q=%22{q}%22+site:pastebin.com",
+    "GitHub code":      "https://github.com/search?q=%22{q}%22&type=code",
+    "LinkedIn":         "https://www.google.com/search?q=%22{q}%22+site:linkedin.com",
+    "Public docs":      "https://www.google.com/search?q=%22{q}%22+filetype:pdf+OR+filetype:xlsx+OR+filetype:csv",
+}
+
+# Public, keyless phone OSINT search templates. {q} = url-encoded number.
+PHONE_DORKS: dict[str, str] = {
+    "Google (exact)":   "https://www.google.com/search?q=%22{q}%22",
+    "Bing":             "https://www.bing.com/search?q=%22{q}%22",
+    "DuckDuckGo":       "https://duckduckgo.com/?q=%22{q}%22",
+    "Truecaller":       "https://www.truecaller.com/search/{q}",
+    "WhoCallsMe":       "https://whocallsme.com/Phone-Number.aspx/{q}",
+    "Social dork":      "https://www.google.com/search?q=%22{q}%22+(site:facebook.com+OR+site:instagram.com+OR+site:linkedin.com)",
 }
 
 # ──────────────────────────────────────────────
@@ -102,9 +154,10 @@ IP_APIS: list[str] = [
 ]
 
 # ──────────────────────────────────────────────
-#  PHONE  — number lookup
+#  PHONE  — key-free lookup
 # ──────────────────────────────────────────────
-PHONE_API = "https://phonevalidation.abstractapi.com/v1/?api_key=YOUR_KEY&phone={}"
+# Phone intelligence is 100% local via the `phonenumbers` offline database
+# (carrier, region, line type, timezones) — no API key, no network needed.
 
 # ──────────────────────────────────────────────
 #  NETWORK SCANNING

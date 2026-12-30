@@ -164,7 +164,7 @@ MENU: dict[str, list[tuple[str, str]]] = {
     "PHONE OSINT": [
         ("35", "Phone Details"),
         ("36", "Phone Public Search"),
-        ("37", "Phone Validation API"),
+        ("37", "Phone Deep Lookup"),
     ],
 }
 

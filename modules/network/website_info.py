@@ -6,7 +6,7 @@ Pulls headers, tech stack hints, and DNS records for a domain.
 import socket
 import ssl
 import datetime
-from core import ui, http_client, logger
+from core import ui, http_client, logger, dns_utils
 
 
 def _get_headers(url: str) -> dict:
@@ -42,11 +42,21 @@ def _detect_tech(headers: dict, body: str) -> list[str]:
 
 
 def _get_dns(domain: str) -> dict:
+    """Key-free DNS resolution via DNS-over-HTTPS (A/AAAA/MX/NS/TXT/CNAME).
+
+    Falls back to the local resolver for the A record if DoH is unavailable.
+    """
+    records = dns_utils.resolve_all(domain)
     results: dict = {}
-    try:
-        results["A"] = socket.gethostbyname(domain)
-    except Exception:
-        results["A"] = "N/A"
+    for rtype in ("A", "AAAA", "MX", "NS", "TXT", "CNAME"):
+        vals = records.get(rtype)
+        if vals:
+            results[rtype] = ", ".join(vals[:5])
+    if "A" not in results:
+        try:
+            results["A"] = socket.gethostbyname(domain)
+        except Exception:
+            results["A"] = "N/A"
     return results
 
 

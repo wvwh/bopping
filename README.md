@@ -35,7 +35,7 @@ bopping/
 │   │
 │   ├── osint/
 │   │   ├── username_tracker.py   [01] — 40+ platforms concurrently
-│   │   ├── email_tracker.py      [02] — EmailRep + HaveIBeenPwned
+│   │   ├── email_tracker.py      [02] — MX, Gravatar, breaches, dorks (key-free)
 │   │   ├── number_info.py        [03] — Carrier, region, type
 │   │   ├── ip_lookup.py          [04] — Multi-provider geo lookup
 │   │   ├── dox_assistant.py      [05] — Structured intel form
@@ -113,17 +113,25 @@ python main.py
 
 ---
 
-## 🔑 API Keys (optional but recommended)
+## 🔑 API Keys — none required
 
-Edit `configs/config.py` and fill in:
+**Bopping is 100% key-free.** Every investigation (e-mail, phone, IP, usernames,
+DNS, social, Roblox, Discord…) runs with **no API keys, no accounts and nothing
+to configure**. There is nothing to paste into `configs/config.py`, so no secret
+can ever leak through this repository.
 
-| Key                     | Where to get it                              |
-|-------------------------¦----------------------------------------------|
-| `YOUR_HIBP_KEY`         | https://haveibeenpwned.com/API/Key           |
-| `YOUR_KEY` (Hunter.io)  | https://hunter.io/api-keys                   |
-| `YOUR_KEY` (AbstractAPI)| https://app.abstractapi.com/api/phone-validation |
+How the former key-based lookups were replaced:
 
-Without API keys, EmailRep (free, no key) and phone parsing (local) still work fully.
+| Feature          | Old (key)              | New (key-free)                                             |
+|------------------|------------------------|------------------------------------------------------------|
+| E-mail breaches  | HaveIBeenPwned key     | **XposedOrNot** public breach API (no key)                 |
+| E-mail identity  | Hunter.io key          | **Gravatar** profile (name, location, linked accounts) + MX|
+| E-mail delivery  | —                      | **DNS-over-HTTPS** MX/A resolution (Cloudflare / Google)   |
+| Phone (opt 37)   | AbstractAPI key        | Offline `phonenumbers` DB + public OSINT pivot links       |
+| DNS lookup       | local A only           | **DNS-over-HTTPS** A/AAAA/MX/NS/TXT/CNAME (no key)          |
+
+All results can be saved as a clean **JSON** file *and* a human-readable **TXT
+report** in `data/`.
 
 ---
 
@@ -131,7 +139,7 @@ Without API keys, EmailRep (free, no key) and phone parsing (local) still work f
 
 ```
 [01] Username Tracker     — Search 40+ platforms for a username
-[02] Email Tracker        — Reputation + breach check
+[02] Email Tracker        — MX + Gravatar + breaches (key-free)
 [03] Number Info          — Phone number carrier & location
 [04] IP Lookup            — Geolocation with proxy detection
 [05] Dox Assistant        — Structured intel collector
